@@ -2547,20 +2547,30 @@ sudo apt install gnome-power-manager
             cycle_count = None
             voltage = None
             
-            # Pattern 1: Try to find DesignCapacity
+            # Debug expander to show what we're looking for
+            with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                st.write("Looking for battery data in the file...")
+            
+            # Pattern 1: Try to find DesignCapacity in XML tags
             design_match = re.search(r'<DesignCapacity[^>]*>(\d+)</DesignCapacity>', text, re.IGNORECASE)
             if design_match:
                 design_capacity = float(design_match.group(1))
+                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                    st.success(f"Found DesignCapacity in XML: {design_capacity} mWh")
             
-            # Pattern 2: Try to find FullChargeCapacity
+            # Pattern 2: Try to find FullChargeCapacity in XML tags
             charge_match = re.search(r'<FullChargeCapacity[^>]*>(\d+)</FullChargeCapacity>', text, re.IGNORECASE)
             if charge_match:
                 full_charge = float(charge_match.group(1))
+                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                    st.success(f"Found FullChargeCapacity in XML: {full_charge} mWh")
             
-            # Pattern 3: Try to find CycleCount
+            # Pattern 3: Try to find CycleCount in XML tags
             cycle_match = re.search(r'<CycleCount[^>]*>(\d+)</CycleCount>', text, re.IGNORECASE)
             if cycle_match:
                 cycle_count = int(cycle_match.group(1))
+                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                    st.success(f"Found CycleCount in XML: {cycle_count}")
             
             # Pattern 4: Try to find Voltage (multiple patterns)
             voltage_patterns = [
@@ -2572,18 +2582,61 @@ sudo apt install gnome-power-manager
                 voltage_match = re.search(pattern, text, re.IGNORECASE)
                 if voltage_match:
                     voltage = float(voltage_match.group(1)) / 1000
+                    with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                        st.success(f"Found Voltage: {voltage}V")
                     break
             
-            # Alternative patterns if above don't work - look in tables
+            # Alternative patterns if above don't work - look in HTML tables
             if design_capacity is None or full_charge is None:
-                # Try to find in HTML tables
-                design_alt = re.search(r'DESIGN CAPACITY.*?(\d{4,6})\s*mWh', text, re.IGNORECASE | re.DOTALL)
-                if design_alt:
-                    design_capacity = float(design_alt.group(1))
+                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                    st.info("XML tags not found, trying HTML table patterns...")
                 
-                charge_alt = re.search(r'FULL CHARGE CAPACITY.*?(\d{4,6})\s*mWh', text, re.IGNORECASE | re.DOTALL)
-                if charge_alt:
-                    full_charge = float(charge_alt.group(1))
+                # More comprehensive HTML table patterns
+                design_patterns = [
+                    r'DESIGN CAPACITY.*?(\d{4,6})\s*mWh',
+                    r'Design[- ]?Capacity[:\s]+(\d{4,6})',
+                    r'<td[^>]*>\s*DESIGN CAPACITY\s*</td>\s*<td[^>]*>\s*(\d{4,6})',
+                    r'Design.*?Capacity.*?</td>\s*<td[^>]*>\s*(\d{4,6})',
+                ]
+                
+                for pattern in design_patterns:
+                    design_alt = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
+                    if design_alt:
+                        design_capacity = float(design_alt.group(1))
+                        with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                            st.success(f"Found DesignCapacity in HTML table: {design_capacity} mWh")
+                        break
+                
+                charge_patterns = [
+                    r'FULL CHARGE CAPACITY.*?(\d{4,6})\s*mWh',
+                    r'Full[- ]?Charge[- ]?Capacity[:\s]+(\d{4,6})',
+                    r'<td[^>]*>\s*FULL CHARGE CAPACITY\s*</td>\s*<td[^>]*>\s*(\d{4,6})',
+                    r'Full.*?Charge.*?Capacity.*?</td>\s*<td[^>]*>\s*(\d{4,6})',
+                ]
+                
+                for pattern in charge_patterns:
+                    charge_alt = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
+                    if charge_alt:
+                        full_charge = float(charge_alt.group(1))
+                        with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                            st.success(f"Found FullChargeCapacity in HTML table: {full_charge} mWh")
+                        break
+            
+            # Try to find cycle count in tables if not found in XML
+            if cycle_count is None:
+                cycle_patterns = [
+                    r'CYCLE COUNT.*?(\d+)',
+                    r'Cycle[- ]?Count[:\s]+(\d+)',
+                    r'<td[^>]*>\s*CYCLE COUNT\s*</td>\s*<td[^>]*>\s*(\d+)',
+                ]
+                
+                for pattern in cycle_patterns:
+                    cycle_alt = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
+                    if cycle_alt:
+                        cycle_count = int(cycle_alt.group(1))
+                        with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                            st.success(f"Found CycleCount in HTML table: {cycle_count}")
+                        break
             
             if design_capacity and full_charge:
                 # Use voltage if found, otherwise estimate based on capacity range
@@ -2624,7 +2677,30 @@ sudo apt install gnome-power-manager
                 return df
             else:
                 st.error("❌ Could not extract capacity data from battery report")
+                
+                # Show what we found/didn't find
+                with st.expander("🔍 Debug Information - What was found?", expanded=True):
+                    st.write("**Search Results:**")
+                    if design_capacity is not None:
+                        st.success(f"✅ Design Capacity: {design_capacity} mWh")
+                    else:
+                        st.error("❌ Design Capacity: Not found")
+                    
+                    if full_charge is not None:
+                        st.success(f"✅ Full Charge Capacity: {full_charge} mWh")
+                    else:
+                        st.error("❌ Full Charge Capacity: Not found")
+                    
+                    if cycle_count is not None:
+                        st.success(f"✅ Cycle Count: {cycle_count}")
+                    else:
+                        st.warning("⚠️ Cycle Count: Not found (will use default)")
+                    
+                    st.write("\n**File Preview (first 500 characters):**")
+                    st.code(text[:500], language="html")
+                
                 st.info("💡 Please make sure this is a valid Windows battery report file (generated by 'powercfg /batteryreport')")
+                st.info("📝 If you have a regular CSV file with battery data (cycle,capacity columns), rename it to remove any HTML/XML markers")
                 return None
                 
         except Exception as e:
