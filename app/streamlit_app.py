@@ -2591,12 +2591,15 @@ sudo apt install gnome-power-manager
                 with st.expander("🔍 Debug: Parsing Details", expanded=False):
                     st.info("XML tags not found, trying HTML table patterns...")
                 
-                # More comprehensive HTML table patterns
+                # More comprehensive HTML table patterns for design capacity
                 design_patterns = [
                     r'DESIGN CAPACITY.*?(\d{4,6})\s*mWh',
                     r'Design[- ]?Capacity[:\s]+(\d{4,6})',
                     r'<td[^>]*>\s*DESIGN CAPACITY\s*</td>\s*<td[^>]*>\s*(\d{4,6})',
                     r'Design.*?Capacity.*?</td>\s*<td[^>]*>\s*(\d{4,6})',
+                    r'DESIGN\s+CAPACITY\s+</th>.*?<td[^>]*>(\d{4,6})',
+                    r'>Design capacity<.*?>(\d{4,6})\s*mWh',
+                    r'Design capacity.*?(\d{4,6})\s*mW',
                 ]
                 
                 for pattern in design_patterns:
@@ -2607,11 +2610,15 @@ sudo apt install gnome-power-manager
                             st.success(f"Found DesignCapacity in HTML table: {design_capacity} mWh")
                         break
                 
+                # More comprehensive patterns for full charge capacity
                 charge_patterns = [
                     r'FULL CHARGE CAPACITY.*?(\d{4,6})\s*mWh',
                     r'Full[- ]?Charge[- ]?Capacity[:\s]+(\d{4,6})',
                     r'<td[^>]*>\s*FULL CHARGE CAPACITY\s*</td>\s*<td[^>]*>\s*(\d{4,6})',
                     r'Full.*?Charge.*?Capacity.*?</td>\s*<td[^>]*>\s*(\d{4,6})',
+                    r'FULL\s+CHARGE\s+CAPACITY\s+</th>.*?<td[^>]*>(\d{4,6})',
+                    r'>Full charge capacity<.*?>(\d{4,6})\s*mWh',
+                    r'Full charge capacity.*?(\d{4,6})\s*mW',
                 ]
                 
                 for pattern in charge_patterns:
@@ -2621,6 +2628,36 @@ sudo apt install gnome-power-manager
                         with st.expander("🔍 Debug: Parsing Details", expanded=False):
                             st.success(f"Found FullChargeCapacity in HTML table: {full_charge} mWh")
                         break
+            
+            # Try to extract from Recent Usage or Battery Capacity History tables
+            if design_capacity is None or full_charge is None:
+                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                    st.info("Looking in Battery Capacity History and Recent Usage sections...")
+                
+                # Look for recent/latest battery capacity data
+                recent_patterns = [
+                    r'<tr[^>]*>\s*<td[^>]*>.*?</td>\s*<td[^>]*>(\d{4,6})</td>\s*<td[^>]*>(\d{4,6})</td>',
+                    r'(\d{4,6})\s*mWh.*?(\d{4,6})\s*mWh',
+                ]
+                
+                for pattern in recent_patterns:
+                    matches = re.findall(pattern, text, re.IGNORECASE | re.DOTALL)
+                    if matches:
+                        # Take the first match as it's usually the most recent
+                        if len(matches[0]) >= 2:
+                            try:
+                                val1 = float(matches[0][0])
+                                val2 = float(matches[0][1])
+                                # Larger value is likely design, smaller is current
+                                if design_capacity is None:
+                                    design_capacity = max(val1, val2)
+                                if full_charge is None:
+                                    full_charge = min(val1, val2)
+                                with st.expander("🔍 Debug: Parsing Details", expanded=False):
+                                    st.success(f"Found capacity data in history table: Design={design_capacity}, Current={full_charge}")
+                                break
+                            except:
+                                continue
             
             # Try to find cycle count in tables if not found in XML
             if cycle_count is None:
