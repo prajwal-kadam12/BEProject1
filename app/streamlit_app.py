@@ -476,83 +476,99 @@ class BatteryMonitorApp:
         
         if st.session_state.uploaded_data is None:
             # Show upload instructions when no data
-            st.info("👋 **Welcome to Battery Data Analysis!**")
-            
-            # Prominent section for real battery data collection
-            st.markdown("---")
-            st.markdown("### 🔋 Collect Real Battery Data from Your Laptop")
             st.markdown("""
             <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                        padding: 1.5rem; border-radius: 10px; color: white; margin-bottom: 1rem;">
-                <h4 style="margin: 0; color: white;">📱 Want to check YOUR laptop's battery health?</h4>
-                <p style="margin: 0.5rem 0 0 0; color: #f0f0f0;">
-                    Download our Python script to automatically collect real battery data from your Windows/Mac/Linux laptop!
+                        padding: 2rem; border-radius: 10px; color: white; margin-bottom: 2rem;">
+                <h2 style="margin: 0; color: white;">🔋 Check Your Laptop Battery Health</h2>
+                <p style="margin: 0.5rem 0 0 0; color: #f0f0f0; font-size: 1.1rem;">
+                    Upload your Windows battery report and get instant health analysis!
                 </p>
             </div>
             """, unsafe_allow_html=True)
             
-            col_script, col_inst = st.columns([1, 1])
+            # Simple 3-step guide
+            st.markdown("## 📋 How It Works - 3 Simple Steps")
             
-            with col_script:
-                st.markdown("#### 📥 Step 1: Download Script")
-                
-                # Read the laptop diagnostics script
-                try:
-                    with open('laptop_battery_diagnostics.py', 'r', encoding='utf-8') as f:
-                        script_content = f.read()
-                    
-                    st.download_button(
-                        label="⬇️ Download Battery Diagnostics Script",
-                        data=script_content,
-                        file_name="laptop_battery_diagnostics.py",
-                        mime="text/x-python",
-                        use_container_width=True,
-                        type="primary"
-                    )
-                    st.success("✅ Click to download the Python script")
-                except:
-                    st.error("Script file not found")
-                
-                st.markdown("#### 📝 Step 2: Run on Your Laptop")
-                st.code("python laptop_battery_diagnostics.py", language="bash")
-                st.info("💡 Double-click the file or run it in terminal/command prompt")
-            
-            with col_inst:
-                st.markdown("#### 📖 Instructions (हिंदी + English)")
-                st.markdown("""
-                **English:**
-                1. Download the script to your laptop
-                2. Run it (double-click or use terminal)
-                3. It will create `battery_data_for_prediction_[timestamp].csv`
-                4. The file is saved in the **same folder** as the script
-                5. Upload that CSV file below for instant analysis!
-                
-                **हिंदी:**
-                1. Script अपने laptop में download करें
-                2. इसे run करें (double-click या terminal)
-                3. यह `battery_data_for_prediction_[timestamp].csv` बनाएगा
-                4. File उसी folder में save होगी जहां script है
-                5. वह CSV file नीचे upload करें analysis के लिए!
-                
-                **Supported:** ✅ Windows | ✅ macOS | ✅ Linux
-                
-                💡 **Tip:** Script run करने के बाद वह फ़ोल्डर खोलें और latest CSV file देखें!
-                """)
-            
-            st.markdown("---")
-            col1, col2 = st.columns([2, 1])
+            col1, col2, col3 = st.columns(3)
             
             with col1:
                 st.markdown("""
-                ### 📤 Step 3: Upload Your Battery Data
-                
-                **Option 1: Upload File Directly Here**
+                <div style="background: #f0f9ff; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <h3>⚡ Step 1</h3>
+                    <p><strong>Generate Battery Report</strong></p>
+                    <p style="font-size: 0.9rem;">Run command in CMD</p>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with col2:
+                st.markdown("""
+                <div style="background: #f0fdf4; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <h3>📤 Step 2</h3>
+                    <p><strong>Upload HTML File</strong></p>
+                    <p style="font-size: 0.9rem;">Upload battery-report.html</p>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with col3:
+                st.markdown("""
+                <div style="background: #fef3c7; padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <h3>✅ Step 3</h3>
+                    <p><strong>Get Results</strong></p>
+                    <p style="font-size: 0.9rem;">See battery health instantly</p>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            st.markdown("---")
+            
+            # Detailed Windows Instructions
+            st.markdown("### ⚡ Step 1: Generate Your Battery Report (Windows)")
+            
+            col_inst1, col_inst2 = st.columns([3, 2])
+            
+            with col_inst1:
+                st.markdown("""
+                **📝 Instructions (English):**
+                1. Press **Windows key** and type `cmd`
+                2. Right-click on **Command Prompt** → **"Run as Administrator"**
+                3. Copy and run this command:
                 """)
                 
+                cmd_command = "powercfg /batteryreport"
+                st.code(cmd_command, language="bash")
+                
+                st.markdown("""
+                4. Windows will create `battery-report.html`
+                5. Find it in: `C:\\Users\\<YourName>\\battery-report.html`
+                6. Upload that file below!
+                """)
+            
+            with col_inst2:
+                st.markdown("""
+                **📝 निर्देश (हिंदी):**
+                1. **Windows key** दबाएं और `cmd` टाइप करें
+                2. **Command Prompt** पर राइट-क्लिक → **"Run as Administrator"**
+                3. यह command चलाएं:
+                """)
+                st.code(cmd_command, language="bash")
+                st.markdown("""
+                4. `battery-report.html` बनेगी
+                5. Location: `C:\\Users\\<YourName>\\`
+                6. वह file यहाँ upload करें!
+                """)
+            
+            st.markdown("---")
+            
+            # Upload section
+            st.markdown("### 📤 Step 2: Upload Your Battery Report")
+            col1, col2 = st.columns([2, 1])
+            
+            with col1:
+                st.markdown("**Upload your battery-report.html file here:**")
+                
                 uploaded_file_main = st.file_uploader(
-                    "Choose battery data file (CSV, Excel, JSON, etc.)",
-                    type=['csv', 'txt', 'data', 'xlsx', 'xls', 'json'],
-                    help="Upload your battery cycle data file",
+                    "Drag and drop your battery-report.html file or click Browse",
+                    type=['html', 'htm', 'xml', 'csv', 'txt', 'data', 'xlsx', 'xls', 'json'],
+                    help="Primary: battery-report.html from Windows | Also accepts: CSV, Excel, JSON",
                     key="main_data_uploader"
                 )
                 
@@ -563,38 +579,46 @@ class BatteryMonitorApp:
                         st.success("✅ Data loaded successfully!")
                         st.rerun()
                 
+                st.success("✅ **After upload, you'll instantly get:**")
                 st.markdown("""
-                **Option 2: Use Sidebar Quick Upload**
-                - Open "📁 Quick Data Upload" in the left sidebar
-                - Upload your file there
-                
-                **What you'll get:**
-                - ✅ Battery health percentage
-                - ✅ Condition status (Excellent/Good/Fair/Poor)
-                - ✅ Usage patterns and trends
-                - ✅ Future lifetime predictions
+                - 🔋 **Battery Health %** - Current vs Design capacity
+                - 📊 **Condition Status** - Excellent/Good/Fair/Poor (color-coded)
+                - 📈 **Usage Patterns** - Degradation trends over time
+                - 🔮 **Remaining Life** - Predicted battery lifespan
+                - ⚡ **Cycle Count** - Total charge-discharge cycles
                 """)
             
             with col2:
-                st.markdown("### 📝 CSV Template")
-                example_csv = "cycle,capacity\n1,2.00\n2,1.98\n3,1.97\n4,1.95\n5,1.93\n10,1.85\n20,1.70\n30,1.60"
-                st.download_button(
-                    label="📥 Download Template",
-                    data=example_csv,
-                    file_name="battery_template.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
-                st.info("Fill in your battery data using this template")
+                st.markdown("### ℹ️ Need Help?")
+                st.info("""
+                **Can't find battery-report.html?**
+                
+                Look in:
+                `C:\\Users\\YourName\\`
+                
+                It will be named:
+                `battery-report.html`
+                """)
+                
+                st.info("""
+                **Alternative:** You can also upload CSV files with battery data in format:
+                ```
+                cycle,capacity
+                1,2.00
+                2,1.98
+                ```
+                """)
             
             st.markdown("---")
-            st.markdown("### 🧪 Or Try Sample Data (For Testing Only)")
-            st.warning("⚠️ This generates **synthetic/fake** data for testing the app. For real battery health, use the script above!")
-            if st.button("Generate Sample Data (Testing)", use_container_width=True):
-                sample_data = self.generate_sample_data()
-                st.session_state.uploaded_data = sample_data
-                st.success("Sample data generated! (This is not your real battery data)")
-                st.rerun()
+            
+            # De-emphasize sample data
+            with st.expander("🧪 Advanced: Try Sample Data (Testing Only)", expanded=False):
+                st.warning("⚠️ **Note:** This generates synthetic/fake data for testing the app interface only. For your real laptop battery health, use the Windows battery report above!")
+                if st.button("Generate Sample Data (Demo Purpose)", use_container_width=True):
+                    sample_data = self.generate_sample_data()
+                    st.session_state.uploaded_data = sample_data
+                    st.success("Sample data generated! (This is NOT your real battery data)")
+                    st.rerun()
             
             return
         
