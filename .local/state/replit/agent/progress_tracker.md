@@ -71,3 +71,12 @@
 [x] 52. Added file location tip - script saves CSV in same folder as script
 [x] 53. Clarified Sample Data is synthetic/testing only with warning message
 [x] 54. Enhanced user experience with clear 3-step workflow: Download → Run → Upload
+[x] 55. **MAJOR UX REDESIGN** - Removed confusing Python script download section per user feedback
+[x] 56. Implemented simple HTML upload workflow: CMD Command → Upload HTML → Instant Results
+[x] 57. Created prominent 3-step visual guide with colored tiles (Generate → Upload → Results)
+[x] 58. Added detailed Windows CMD instructions in English + Hindi with copyable command
+[x] 59. File uploader now primarily accepts .html/.htm/.xml files for Windows battery reports
+[x] 60. De-emphasized sample data - moved to collapsible expander labeled "Advanced/Testing"
+[x] 61. Added helpful tips for finding battery-report.html in C:\Users\YourName\ folder
+[x] 62. ✅ ARCHITECT APPROVAL - Simplified workflow aligns with non-technical user requirements
+[x] 63. ✅ App ready for deployment - Simple powercfg → Upload → Analysis workflow complete
