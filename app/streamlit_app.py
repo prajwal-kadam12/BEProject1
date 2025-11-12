@@ -478,11 +478,73 @@ class BatteryMonitorApp:
             # Show upload instructions when no data
             st.info("👋 **Welcome to Battery Data Analysis!**")
             
+            # Prominent section for real battery data collection
+            st.markdown("---")
+            st.markdown("### 🔋 Collect Real Battery Data from Your Laptop")
+            st.markdown("""
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                        padding: 1.5rem; border-radius: 10px; color: white; margin-bottom: 1rem;">
+                <h4 style="margin: 0; color: white;">📱 Want to check YOUR laptop's battery health?</h4>
+                <p style="margin: 0.5rem 0 0 0; color: #f0f0f0;">
+                    Download our Python script to automatically collect real battery data from your Windows/Mac/Linux laptop!
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            col_script, col_inst = st.columns([1, 1])
+            
+            with col_script:
+                st.markdown("#### 📥 Step 1: Download Script")
+                
+                # Read the laptop diagnostics script
+                try:
+                    with open('laptop_battery_diagnostics.py', 'r', encoding='utf-8') as f:
+                        script_content = f.read()
+                    
+                    st.download_button(
+                        label="⬇️ Download Battery Diagnostics Script",
+                        data=script_content,
+                        file_name="laptop_battery_diagnostics.py",
+                        mime="text/x-python",
+                        use_container_width=True,
+                        type="primary"
+                    )
+                    st.success("✅ Click to download the Python script")
+                except:
+                    st.error("Script file not found")
+                
+                st.markdown("#### 📝 Step 2: Run on Your Laptop")
+                st.code("python laptop_battery_diagnostics.py", language="bash")
+                st.info("💡 Double-click the file or run it in terminal/command prompt")
+            
+            with col_inst:
+                st.markdown("#### 📖 Instructions (हिंदी + English)")
+                st.markdown("""
+                **English:**
+                1. Download the script to your laptop
+                2. Run it (double-click or use terminal)
+                3. It will create `battery_data_for_prediction_[timestamp].csv`
+                4. The file is saved in the **same folder** as the script
+                5. Upload that CSV file below for instant analysis!
+                
+                **हिंदी:**
+                1. Script अपने laptop में download करें
+                2. इसे run करें (double-click या terminal)
+                3. यह `battery_data_for_prediction_[timestamp].csv` बनाएगा
+                4. File उसी folder में save होगी जहां script है
+                5. वह CSV file नीचे upload करें analysis के लिए!
+                
+                **Supported:** ✅ Windows | ✅ macOS | ✅ Linux
+                
+                💡 **Tip:** Script run करने के बाद वह फ़ोल्डर खोलें और latest CSV file देखें!
+                """)
+            
+            st.markdown("---")
             col1, col2 = st.columns([2, 1])
             
             with col1:
                 st.markdown("""
-                ### 📤 How to Upload Your Battery Data:
+                ### 📤 Step 3: Upload Your Battery Data
                 
                 **Option 1: Upload File Directly Here**
                 """)
@@ -526,11 +588,12 @@ class BatteryMonitorApp:
                 st.info("Fill in your battery data using this template")
             
             st.markdown("---")
-            st.markdown("### 🧪 Or Try Sample Data")
-            if st.button("Generate Sample Data", type="primary", use_container_width=True):
+            st.markdown("### 🧪 Or Try Sample Data (For Testing Only)")
+            st.warning("⚠️ This generates **synthetic/fake** data for testing the app. For real battery health, use the script above!")
+            if st.button("Generate Sample Data (Testing)", use_container_width=True):
                 sample_data = self.generate_sample_data()
                 st.session_state.uploaded_data = sample_data
-                st.success("Sample data generated!")
+                st.success("Sample data generated! (This is not your real battery data)")
                 st.rerun()
             
             return

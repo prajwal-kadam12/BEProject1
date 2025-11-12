@@ -62,3 +62,12 @@
 [x] 62. Intelligent voltage estimation based on battery capacity range
 [x] 44. ✅ PROJECT IMPORT COMPLETED - All 65 packages installed, app verified running on port 5000
 [x] 45. ✅ Final verification complete - PowerInsight dashboard fully functional and ready to use
+[x] 46. Enhanced Windows battery report parser with 14+ comprehensive regex patterns for various HTML/XML/table formats
+[x] 47. Added support for parsing battery data from recent usage and capacity history tables
+[x] 48. Added prominent "Collect Real Battery Data from Your Laptop" section with purple gradient banner
+[x] 49. Implemented download button for laptop_battery_diagnostics.py script directly from web app
+[x] 50. Added bilingual instructions (Hindi + English) with step-by-step guidance
+[x] 51. Fixed critical filename mismatch - UI now correctly references battery_data_for_prediction_[timestamp].csv
+[x] 52. Added file location tip - script saves CSV in same folder as script
+[x] 53. Clarified Sample Data is synthetic/testing only with warning message
+[x] 54. Enhanced user experience with clear 3-step workflow: Download → Run → Upload
